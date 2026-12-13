@@ -1,0 +1,185 @@
+/* Estilos exclusivos del login. Todo cuelga de .sl para no tocar el resto de la app. */
+.sl {
+  --fog: #d5dbd8;
+  --mist: #e6eae7;
+  --ink: #14211c;
+  --stem: #44564d;
+  --line: #74857c;
+  --rose: #840d2b;
+  --rose-deep: #64081f;
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 29rem);
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+  color: var(--ink);
+  background: radial-gradient(90% 90% at 34% 38%, var(--mist), var(--fog) 72%);
+  font-family: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color-scheme: light;
+}
+
+.sl .sl-rose {
+  position: absolute;
+  z-index: -1;
+  --size: min(104vh, (100vw - 29rem) * 0.96);
+  top: calc(var(--size) * -0.19);
+  left: calc((100vw - 29rem) / 2 - var(--size) / 2 + 1.5vw);
+  width: var(--size);
+  height: var(--size);
+  pointer-events: none;
+}
+.sl .sl-rose canvas { display: block; width: 100%; height: 100%; }
+
+.sl .sl-brand {
+  position: absolute;
+  top: clamp(1.5rem, 4vh, 2.75rem);
+  left: clamp(1.5rem, 4vw, 3.5rem);
+  font-family: 'Marcellus', serif;
+  font-size: 1.75rem;
+  line-height: 1;
+  letter-spacing: 0.16em;
+}
+
+.sl .sl-story {
+  align-self: end;
+  padding: 0 2rem clamp(1.75rem, 5vh, 3.25rem) clamp(1.5rem, 4vw, 3.5rem);
+}
+.sl .sl-story p:first-child {
+  font-family: 'Marcellus', serif;
+  font-size: clamp(1.75rem, 2.9vw, 3rem);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.sl .sl-story p:last-child {
+  max-width: 52ch;
+  margin-top: 0.6rem;
+  color: var(--stem);
+}
+
+.sl .sl-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 2.5rem clamp(1.5rem, 4vw, 3.5rem) 2.5rem 1rem;
+}
+.sl form { display: grid; gap: 1.5rem; }
+
+.sl .sl-portals { display: flex; gap: 1.75rem; border-bottom: 1px solid rgb(20 33 28 / 0.16); }
+.sl .sl-portals button {
+  min-height: 2.75rem;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  color: var(--stem);
+  font-weight: 500;
+  transition: color 0.2s, border-color 0.2s;
+}
+.sl .sl-portals button:hover { color: var(--ink); }
+.sl .sl-portals button[aria-pressed='true'] { color: var(--ink); border-color: var(--rose); }
+
+.sl .sl-head h1 {
+  font-family: 'Marcellus', serif;
+  font-size: 2.25rem;
+  font-weight: 400;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.sl .sl-head p { margin-top: 0.4rem; color: var(--stem); }
+
+.sl .sl-field label { display: block; font-size: 0.875rem; font-weight: 500; color: var(--stem); }
+.sl .sl-control { position: relative; }
+.sl .sl-field input {
+  width: 100%;
+  height: 2.9rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.0625rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.sl .sl-field input::placeholder { color: #65756d; opacity: 1; }
+.sl .sl-field input:hover { border-color: var(--ink); }
+.sl .sl-field input:focus { border-color: var(--rose); box-shadow: 0 1px 0 var(--rose); }
+.sl .sl-field input:-webkit-autofill {
+  -webkit-text-fill-color: var(--ink);
+  transition: background-color 99999s;
+}
+.sl .sl-field.has-toggle input { padding-right: 4.75rem; }
+.sl .sl-field.is-code input { font-size: 1.5rem; letter-spacing: 0.4em; font-variant-numeric: tabular-nums; }
+.sl .sl-toggle { position: absolute; right: 0; bottom: 0; height: 2.9rem; padding-left: 0.75rem; }
+.sl .sl-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+
+.sl .sl-link {
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: rgb(20 33 28 / 0.35);
+  text-underline-offset: 0.28em;
+  transition: text-decoration-color 0.2s;
+}
+.sl .sl-link:hover { text-decoration-color: var(--rose); }
+.sl .sl-after { display: flex; justify-content: flex-end; margin-top: 0.75rem; }
+.sl .sl-foot { color: var(--stem); font-size: 0.9375rem; }
+
+.sl .sl-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 3.375rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 2px;
+  background: var(--rose);
+  color: #fff;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  transition: background-color 0.2s;
+}
+.sl .sl-submit:hover { background: var(--rose-deep); }
+.sl .sl-submit:disabled { cursor: progress; background: var(--stem); }
+
+.sl .sl-note { margin-bottom: 1.5rem; padding: 0.8rem 1rem; border-radius: 2px; background: rgb(255 255 255 / 0.62); font-size: 0.9375rem; }
+.sl form .sl-note { margin-bottom: 0; }
+.sl .sl-note.is-error { color: var(--rose-deep); font-weight: 500; }
+.sl .sl-note strong { display: block; font-weight: 600; overflow-wrap: anywhere; }
+
+.sl button:focus-visible,
+.sl a:focus-visible { outline: 2px solid var(--rose); outline-offset: 4px; border-radius: 2px; }
+
+@media (max-width: 860px) {
+  .sl { display: flex; flex-direction: column; background: linear-gradient(var(--mist), var(--fog) 60%); }
+  .sl .sl-story { display: none; }
+  .sl .sl-rose { --size: 50svh; top: calc(var(--size) * -0.31); left: auto; right: max(-10rem, -18svh); }
+  .sl .sl-panel {
+    flex: 1;
+    justify-content: flex-end;
+    width: 100%;
+    max-width: 32rem;
+    min-height: 0;
+    margin-inline: auto;
+    padding: 34svh 1.5rem 2rem;
+  }
+  .sl form { gap: 1.25rem; }
+  .sl .sl-head h1 { font-size: 2rem; }
+}
+@media (max-width: 860px) and (max-height: 740px) {
+  .sl .sl-rose { --size: 41svh; right: -15svh; }
+  .sl .sl-panel { padding-top: 28svh; }
+}
+@media (min-width: 861px) and (max-height: 700px) {
+  .sl .sl-story { visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sl * { transition: none !important; }
+}

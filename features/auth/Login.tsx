@@ -1,10 +1,11 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useId } from 'react';
 import { User, UserRole } from '../../types';
 import { authenticateUser, verify2FA, registerOwner, requestPasswordReset, validateInvitation, completeInvitation, send2FAEmail } from '../../services/api';
-import Input from '../../components/Input';
-import Button from '../../components/Button';
-import { ICONS } from '../../constants';
+import Rose from './Rose';
+import '@fontsource/marcellus/latin-400.css';
+import '@fontsource-variable/hanken-grotesk';
+import './login.css';
 
 interface LoginProps {
     onLogin: (user: User) => void;
@@ -14,11 +15,47 @@ interface LoginProps {
 type AuthView = 'login' | 'register' | 'forgot' | '2fa' | 'invite';
 type LoginPortal = 'farm_user' | 'sata_admin' | 'sata_tech';
 
+const PORTALS: { id: LoginPortal; tab: string; title: string; subtitle: string; placeholder: string; action: string }[] = [
+    { id: 'farm_user', tab: 'Empresa', title: 'Portal de empresas', subtitle: 'Gestiona tus activos y cultivos', placeholder: 'usuario@empresa.com', action: 'Ingresar a mi empresa' },
+    { id: 'sata_admin', tab: 'Admin', title: 'Administración SATA', subtitle: 'Gestión global de la plataforma', placeholder: 'admin@sata.com', action: 'Ingresar como admin' },
+    { id: 'sata_tech', tab: 'Tech', title: 'Soporte técnico', subtitle: 'Monitoreo de infraestructura', placeholder: 'tech@sata.com', action: 'Ingresar a soporte' },
+];
+
+interface FieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
+    label: string;
+}
+
+const Field: React.FC<FieldProps> = ({ label, type = 'text', className = '', ...props }) => {
+    const id = useId();
+    const [visible, setVisible] = useState(false);
+    const isPassword = type === 'password';
+    return (
+        <div className={`sl-field ${isPassword ? 'has-toggle' : ''} ${className}`}>
+            <label htmlFor={id}>{label}</label>
+            <div className="sl-control">
+                <input id={id} type={isPassword && visible ? 'text' : type} {...props} />
+                {isPassword && (
+                    <button
+                        type="button"
+                        className="sl-link sl-toggle"
+                        aria-label={`${visible ? 'Ocultar' : 'Ver'} ${label.toLowerCase()}`}
+                        onClick={() => setVisible(v => !v)}
+                    >
+                        {visible ? 'Ocultar' : 'Ver'}
+                    </button>
+                )}
+            </div>
+        </div>
+    );
+};
+
 const Login: React.FC<LoginProps> = ({ onLogin, initialToken }) => {
     // View State
     const [view, setView] = useState<AuthView>('login');
     const [selectedPortal, setSelectedPortal] = useState<LoginPortal>('farm_user');
     
+    const portal = PORTALS.find(p => p.id === selectedPortal)!;
+
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
     const [successMsg, setSuccessMsg] = useState('');
@@ -159,38 +196,25 @@ const Login: React.FC<LoginProps> = ({ onLogin, initialToken }) => {
 
     // --- RENDER HELPERS ---
 
+    const goTo = (next: AuthView) => { setView(next); setError(''); setSuccessMsg(''); };
+
     const renderHeader = (title: string, subtitle: string) => (
-        <div className="text-center mb-6">
-            <div className="flex items-center justify-center mb-4">
-                {/* Use new LOGO if in Farm Portal, otherwise generic icons for staff */}
-                {selectedPortal === 'farm_user' ? (
-                    <div className="h-16 w-64 flex items-center justify-center">
-                        {ICONS.logo}
-                    </div>
-                ) : (
-                    <div className="flex items-center">
-                        <div className="mr-3">
-                            {selectedPortal === 'sata_admin' ? ICONS.globe : ICONS.server}
-                        </div>
-                        <h1 className="text-4xl font-extrabold tracking-wide text-white">
-                            SATA <span className="text-sm font-normal text-slate-400">{selectedPortal === 'sata_admin' ? 'CORP' : 'TECH'}</span>
-                        </h1>
-                    </div>
-                )}
-            </div>
-            <h2 className="text-xl font-semibold text-white">{title}</h2>
-            <p className="text-slate-400 text-sm mt-1">{subtitle}</p>
+        <div className="sl-head">
+            <h1>{title}</h1>
+            <p>{subtitle}</p>
         </div>
     );
 
+    const renderSubmit = (label: string) => (
+        <button type="submit" className="sl-submit" disabled={isLoading} aria-busy={isLoading}>
+            {isLoading ? 'Un momento…' : label}
+        </button>
+    );
+
     const renderBackToLogin = () => (
-        <div className="mt-4 text-center">
-            <button 
-                type="button" 
-                onClick={() => { setView('login'); setError(''); setSuccessMsg(''); }} 
-                className="text-primary text-sm hover:underline"
-            >
-                ← Volver al inicio de sesión
+        <div>
+            <button type="button" onClick={() => goTo('login')} className="sl-link">
+                Volver al inicio de sesión
             </button>
         </div>
     );
@@ -198,241 +222,192 @@ const Login: React.FC<LoginProps> = ({ onLogin, initialToken }) => {
     // --- VIEWS (Changed to render functions to avoid remounting issues) ---
 
     const renderPortalSelector = () => (
-        <div className="grid grid-cols-3 gap-1 mb-6 bg-slate-900/50 p-1 rounded-lg border border-slate-700">
-            <button 
-                type="button"
-                onClick={() => { setSelectedPortal('farm_user'); setError(''); }}
-                className={`text-xs font-bold py-2 rounded-md transition-colors ${selectedPortal === 'farm_user' ? 'bg-primary text-white shadow-lg' : 'text-slate-400 hover:text-white hover:bg-slate-700'}`}
-            >
-                Empresa
-            </button>
-            <button 
-                type="button"
-                onClick={() => { setSelectedPortal('sata_admin'); setError(''); }}
-                className={`text-xs font-bold py-2 rounded-md transition-colors ${selectedPortal === 'sata_admin' ? 'bg-blue-600 text-white shadow-lg' : 'text-slate-400 hover:text-white hover:bg-slate-700'}`}
-            >
-                Admin
-            </button>
-            <button 
-                type="button"
-                onClick={() => { setSelectedPortal('sata_tech'); setError(''); }}
-                className={`text-xs font-bold py-2 rounded-md transition-colors ${selectedPortal === 'sata_tech' ? 'bg-teal-600 text-white shadow-lg' : 'text-slate-400 hover:text-white hover:bg-slate-700'}`}
-            >
-                Tech
-            </button>
+        <div className="sl-portals" role="group" aria-label="Portal de acceso">
+            {PORTALS.map(({ id, tab }) => (
+                <button
+                    key={id}
+                    type="button"
+                    aria-pressed={selectedPortal === id}
+                    onClick={() => { setSelectedPortal(id); setError(''); }}
+                >
+                    {tab}
+                </button>
+            ))}
         </div>
     );
 
     const renderLoginView = () => (
-        <form onSubmit={handleLoginSubmit} className="space-y-6">
+        <form onSubmit={handleLoginSubmit}>
             {renderPortalSelector()}
-            
-            {selectedPortal === 'farm_user' && renderHeader('Portal de Empresas', 'Gestiona tus activos y cultivos')}
-            {selectedPortal === 'sata_admin' && renderHeader('SATA Admin Corp', 'Panel de Administración Global')}
-            {selectedPortal === 'sata_tech' && renderHeader('SATA Tech Support', 'Monitoreo de Infraestructura')}
+            {renderHeader(portal.title, portal.subtitle)}
 
-            <Input 
-                label="Correo Electrónico" 
-                type="email" 
-                required 
-                value={email} 
-                onChange={e => setEmail(e.target.value)} 
-                placeholder={selectedPortal === 'farm_user' ? "usuario@empresa.com" : selectedPortal === 'sata_admin' ? "admin@sata.com" : "tech@sata.com"}
+            <Field
+                label="Correo electrónico"
+                type="email"
+                autoComplete="username"
+                required
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                placeholder={portal.placeholder}
             />
             <div>
-                <Input 
-                    label="Contraseña" 
-                    type="password" 
-                    required 
-                    value={password} 
-                    onChange={e => setPassword(e.target.value)} 
-                    placeholder="••••••••"
+                <Field
+                    label="Contraseña"
+                    type="password"
+                    autoComplete="current-password"
+                    required
+                    value={password}
+                    onChange={e => setPassword(e.target.value)}
                 />
-                <div className="flex justify-end mt-1">
-                    <button type="button" onClick={() => setView('forgot')} className="text-xs text-primary hover:underline">
+                <div className="sl-after">
+                    <button type="button" onClick={() => goTo('forgot')} className="sl-link">
                         ¿Olvidaste tu contraseña?
                     </button>
                 </div>
             </div>
 
-            <Button type="submit" className="w-full" isLoading={isLoading} variant={selectedPortal === 'farm_user' ? 'primary' : 'secondary'}>
-                {selectedPortal === 'farm_user' ? 'Ingresar a mi Empresa' : 'Acceso Seguro Corporativo'}
-            </Button>
-            
-            {selectedPortal === 'farm_user' && (
-                <>
-                    <div className="relative my-6">
-                        <div className="absolute inset-0 flex items-center">
-                            <div className="w-full border-t border-slate-700"></div>
-                        </div>
-                        <div className="relative flex justify-center text-sm">
-                            <span className="px-2 bg-card text-slate-500">¿No tienes cuenta?</span>
-                        </div>
-                    </div>
+            {renderSubmit(portal.action)}
 
-                    <Button type="button" variant="outline" className="w-full" onClick={() => setView('register')}>
-                        Registrar mi Empresa
-                    </Button>
-                </>
+            {selectedPortal === 'farm_user' && (
+                <p className="sl-foot">
+                    ¿No tienes cuenta?{' '}
+                    <button type="button" className="sl-link" onClick={() => goTo('register')}>
+                        Registrar mi empresa
+                    </button>
+                </p>
             )}
         </form>
     );
 
+    const renderPasswordPair = (first: string, second: string) => (
+        <div className="sl-pair">
+            <Field
+                label={first}
+                type="password"
+                autoComplete="new-password"
+                required
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+            />
+            <Field
+                label={second}
+                type="password"
+                autoComplete="new-password"
+                required
+                value={confirmPassword}
+                onChange={e => setConfirmPassword(e.target.value)}
+            />
+        </div>
+    );
+
     const renderRegisterView = () => (
-        <form onSubmit={handleRegisterSubmit} className="space-y-4">
-            {renderHeader('Registro Empresarial', 'Crea una cuenta para tu finca')}
-            <Input 
-                label="Nombre de la Empresa / Finca" 
-                required 
-                value={companyName} 
-                onChange={e => setCompanyName(e.target.value)} 
+        <form onSubmit={handleRegisterSubmit}>
+            {renderHeader('Registra tu empresa', 'Crea una cuenta para tu finca')}
+            <Field
+                label="Nombre de la empresa o finca"
+                autoComplete="organization"
+                required
+                value={companyName}
+                onChange={e => setCompanyName(e.target.value)}
                 placeholder="AgroIndustrias El Sol"
             />
-            <Input 
-                label="Nombre del Propietario" 
-                required 
-                value={name} 
-                onChange={e => setName(e.target.value)} 
+            <Field
+                label="Nombre del propietario"
+                autoComplete="name"
+                required
+                value={name}
+                onChange={e => setName(e.target.value)}
                 placeholder="Juan Pérez"
             />
-            <Input 
-                label="Correo Electrónico" 
-                type="email" 
-                required 
-                value={email} 
-                onChange={e => setEmail(e.target.value)} 
+            <Field
+                label="Correo electrónico"
+                type="email"
+                autoComplete="username"
+                required
+                value={email}
+                onChange={e => setEmail(e.target.value)}
                 placeholder="juan@elsol.com"
             />
-            <div className="grid grid-cols-2 gap-4">
-                <Input 
-                    label="Contraseña" 
-                    type="password" 
-                    required 
-                    value={password} 
-                    onChange={e => setPassword(e.target.value)} 
-                    placeholder="••••••••"
-                />
-                <Input 
-                    label="Confirmar" 
-                    type="password" 
-                    required 
-                    value={confirmPassword} 
-                    onChange={e => setConfirmPassword(e.target.value)} 
-                    placeholder="••••••••"
-                />
-            </div>
-            <Button type="submit" className="w-full mt-4" isLoading={isLoading}>
-                Crear Cuenta
-            </Button>
+            {renderPasswordPair('Contraseña', 'Confirmar')}
+            {renderSubmit('Crear cuenta')}
             {renderBackToLogin()}
         </form>
     );
 
     const renderTwoFAView = () => (
-        <form onSubmit={handle2FASubmit} className="space-y-6">
-            {renderHeader('Seguridad Adicional', 'Verificación de dos pasos requerida')}
-            <div className="bg-blue-500/10 border border-blue-500/50 p-3 rounded text-sm text-blue-200 mb-4">
-                Por ser usuario de alto privilegio ({selectedPortal === 'sata_admin' ? 'Admin' : 'Tech'}), necesitamos confirmar tu identidad. Te hemos enviado un código de seguridad a tu correo electrónico.
-            </div>
-            <Input 
-                label="Código de Verificación" 
-                type="text" 
-                required 
-                value={twoFACode} 
-                onChange={e => setTwoFACode(e.target.value)} 
+        <form onSubmit={handle2FASubmit}>
+            {renderHeader('Confirma tu identidad', 'Enviamos un código de seguridad a tu correo')}
+            <Field
+                label="Código de verificación"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                required
+                value={twoFACode}
+                onChange={e => setTwoFACode(e.target.value)}
                 placeholder="000000"
-                className="text-center tracking-[0.5em] font-bold"
+                className="is-code"
             />
-            <Button type="submit" className="w-full" isLoading={isLoading}>
-                Verificar Acceso
-            </Button>
+            {renderSubmit('Verificar acceso')}
             {renderBackToLogin()}
         </form>
     );
 
     const renderForgotView = () => (
-        <form onSubmit={handleForgotSubmit} className="space-y-6">
-            {renderHeader('Recuperar Contraseña', 'Te enviaremos un enlace de recuperación')}
-            <Input 
-                label="Correo Electrónico" 
-                type="email" 
-                required 
-                value={email} 
-                onChange={e => setEmail(e.target.value)} 
+        <form onSubmit={handleForgotSubmit}>
+            {renderHeader('Recupera tu contraseña', 'Te enviaremos un enlace a tu correo')}
+            <Field
+                label="Correo electrónico"
+                type="email"
+                autoComplete="username"
+                required
+                value={email}
+                onChange={e => setEmail(e.target.value)}
                 placeholder="tu@correo.com"
             />
-            <Button type="submit" className="w-full" isLoading={isLoading}>
-                Enviar Enlace
-            </Button>
+            {renderSubmit('Enviar enlace')}
             {renderBackToLogin()}
         </form>
     );
 
     const renderInviteView = () => (
-        <form onSubmit={handleInviteSubmit} className="space-y-6">
-            {renderHeader('Completar Perfil', 'Has sido invitado a unirte a SATA')}
-            <div className="bg-slate-700/50 p-4 rounded text-center mb-4 border border-slate-600">
-                <p className="text-slate-400 text-xs uppercase mb-1">
-                    {inviteData.company ? `Invitado a ${inviteData.company}` : 'Invitación'}
-                </p>
-                <p className="text-white font-bold">{inviteEmail || 'Cargando...'}</p>
+        <form onSubmit={handleInviteSubmit}>
+            {renderHeader('Activa tu cuenta', inviteData.company ? `${inviteData.company} te invitó a SATA` : 'Te invitaron a unirte a SATA')}
+            <div className="sl-note">
+                <strong>{inviteEmail || 'Cargando...'}</strong>
                 {inviteData.role && (
-                    <span className="inline-block mt-2 px-2 py-1 bg-primary/20 text-primary text-xs rounded border border-primary/50 uppercase font-bold">
-                        Rol: {inviteData.role === 'owner' ? 'Propietario' : inviteData.role === 'admin' ? 'Administrador' : 'Miembro'}
-                    </span>
+                    <>Rol: {inviteData.role === 'owner' ? 'Propietario' : inviteData.role === 'admin' ? 'Administrador' : 'Miembro'}</>
                 )}
             </div>
-            <Input 
-                label="Crea tu Contraseña" 
-                type="password" 
-                required 
-                value={password} 
-                onChange={e => setPassword(e.target.value)} 
-                placeholder="••••••••"
-            />
-            <Input 
-                label="Confirma tu Contraseña" 
-                type="password" 
-                required 
-                value={confirmPassword} 
-                onChange={e => setConfirmPassword(e.target.value)} 
-                placeholder="••••••••"
-            />
-            <Button type="submit" className="w-full" isLoading={isLoading}>
-                Activar Cuenta e Ingresar
-            </Button>
-            <div className="mt-4 text-center">
-                 <a href="/" className="text-slate-500 text-xs hover:text-slate-300">Ignorar invitación e ir al inicio</a>
+            {renderPasswordPair('Crea tu contraseña', 'Confírmala')}
+            {renderSubmit('Activar cuenta e ingresar')}
+            <div>
+                <a href="/" className="sl-link">Ignorar invitación e ir al inicio</a>
             </div>
         </form>
     );
 
     return (
-        <div className="flex items-center justify-center min-h-screen bg-background relative overflow-hidden">
-            {/* Background decoration */}
-            <div className={`absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full blur-[100px] transition-colors duration-500 ${selectedPortal === 'farm_user' ? 'bg-primary/10' : selectedPortal === 'sata_admin' ? 'bg-blue-600/10' : 'bg-teal-600/10'}`}></div>
-            <div className={`absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full blur-[100px] transition-colors duration-500 ${selectedPortal === 'farm_user' ? 'bg-blue-500/10' : selectedPortal === 'sata_admin' ? 'bg-purple-600/10' : 'bg-emerald-600/10'}`}></div>
+        <main className="sl">
+            <Rose mold={error ? 0.62 : 0} turn={PORTALS.indexOf(portal) * 0.9} />
+            <div className="sl-brand">SATA</div>
 
-            <div className="w-full max-w-md p-8 space-y-4 bg-card rounded-xl shadow-2xl border border-border z-10 mx-4">
-                {error && (
-                    <div className="bg-red-500/20 border border-red-500 text-red-200 px-4 py-3 rounded text-sm text-center animate-pulse">
-                        {error}
-                    </div>
-                )}
-                {successMsg && (
-                     <div className="bg-green-500/20 border border-green-500 text-green-200 px-4 py-3 rounded text-sm text-center">
-                        {successMsg}
-                    </div>
-                )}
+            <div className="sl-story">
+                <p>Ve el moho gris antes que la flor.</p>
+                <p>SATA lee los sensores de tu cultivo y estima el riesgo de botrytis con 48 a 72 horas de anticipación.</p>
+            </div>
+
+            <div className="sl-panel">
+                {error && <div className="sl-note is-error" role="alert">{error}</div>}
+                {successMsg && <div className="sl-note" role="status">{successMsg}</div>}
 
                 {view === 'login' && renderLoginView()}
                 {view === 'register' && renderRegisterView()}
                 {view === '2fa' && renderTwoFAView()}
                 {view === 'forgot' && renderForgotView()}
                 {view === 'invite' && renderInviteView()}
-
             </div>
-        </div>
+        </main>
     );
 };
 

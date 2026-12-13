@@ -40,14 +40,11 @@ if (!localStorage.getItem('sata_users')) {
 const generateId = () => `id_${new Date().getTime()}_${Math.random()}`;
 
 // --- SYSTEM SETTINGS ---
-// Las claves de Resend y Telegram viven en el servidor; aquí solo se indica que existen.
-const SERVER_MANAGED = 'protegida-en-el-servidor';
-
 export const getSystemSettings = async (farmId?: string): Promise<SystemSettings> => {
     const settings: SystemSettings = {
-        resendApiKey: SERVER_MANAGED,
+        resendApiKey: import.meta.env.VITE_RESEND_API_KEY || '',
         senderEmail: import.meta.env.VITE_SENDER_EMAIL || '',
-        telegramBotToken: SERVER_MANAGED,
+        telegramBotToken: import.meta.env.VITE_TELEGRAM_BOT_TOKEN || '',
         supabaseUrl: import.meta.env.VITE_SUPABASE_URL || '',
         supabaseKey: import.meta.env.VITE_SUPABASE_ANON_KEY || ''
     };

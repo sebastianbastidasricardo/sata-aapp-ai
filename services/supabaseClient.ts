@@ -8,11 +8,11 @@ let supabaseInstance: any | null = null;
 // Helper to get settings directly to avoid circular dependency with api.ts
 const getLocalSettings = (): SystemSettings => {
     return {
-        resendApiKey: import.meta.env.VITE_RESEND_API_KEY || '',
+        resendApiKey: '',
         senderEmail: import.meta.env.VITE_SENDER_EMAIL || '',
         supabaseUrl: import.meta.env.VITE_SUPABASE_URL || '',
         supabaseKey: import.meta.env.VITE_SUPABASE_ANON_KEY || '',
-        telegramBotToken: import.meta.env.VITE_TELEGRAM_BOT_TOKEN || ''
+        telegramBotToken: ''
     };
 };
 

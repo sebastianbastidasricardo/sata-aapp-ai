@@ -39,28 +39,15 @@ const TechDashboard: React.FC<{ user: User, onLogout: () => void }> = ({ user, o
     const checkInfrastructure = async () => {
         checkSupabaseLatency();
 
-        // Check Telegram
-        const tgToken = import.meta.env.VITE_TELEGRAM_BOT_TOKEN;
-        if (!tgToken) {
-            setTelegramStatus({ status: 'No Configurado (Falta Token)' });
-        } else {
-            try {
-                const res = await fetch(`https://api.telegram.org/bot${tgToken}/getMe`);
-                const data = await res.json();
-                if (data.ok) setTelegramStatus({ status: 'Operativo' });
-                else setTelegramStatus({ status: 'Error de Autenticación' });
-            } catch (e) {
-                setTelegramStatus({ status: 'Error de Conexión' });
-            }
-        }
-
-        // Check Resend
-        const resendToken = import.meta.env.VITE_RESEND_API_KEY;
-        if (!resendToken) {
-            setResendStatus({ status: 'No Configurado (Falta API Key)' });
-        } else {
-            // No easy way to ping Resend without sending an email, assume OK if token exists
-            setResendStatus({ status: 'Configurado (API Key Activa)' });
+        // Telegram y Resend se comprueban en el servidor, donde están las claves
+        try {
+            const res = await fetch('/api/telegram');
+            const data = await res.json();
+            setTelegramStatus({ status: data.telegram });
+            setResendStatus({ status: data.resend });
+        } catch (e) {
+            setTelegramStatus({ status: 'Error de Conexión' });
+            setResendStatus({ status: 'Error de Conexión' });
         }
     };
 

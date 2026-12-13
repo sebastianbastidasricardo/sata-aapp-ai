@@ -3,6 +3,7 @@ import path from "path";
 import { createServer as createViteServer } from "vite";
 import chatHandler from "./api/chat";
 import emailHandler from "./api/email";
+import telegramHandler from "./api/telegram";
 
 import inviteHandler from "./api/invite";
 import completeInviteHandler from "./api/complete-invite";
@@ -16,6 +17,7 @@ async function startServer() {
   // API route for chatbot mapped for Vercel Serverless Function compatibility
   app.post("/api/chat", chatHandler);
   app.post("/api/email", emailHandler);
+  app.all("/api/telegram", telegramHandler);
   app.post("/api/invite", inviteHandler);
   app.post("/api/complete-invite", completeInviteHandler);
 

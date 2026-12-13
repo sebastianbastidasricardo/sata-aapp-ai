@@ -2,8 +2,8 @@
 import React, { useState, useEffect, useId } from 'react';
 import { User, UserRole } from '../../types';
 import { authenticateUser, verify2FA, registerOwner, requestPasswordReset, validateInvitation, completeInvitation, send2FAEmail } from '../../services/api';
-import Rose from './Rose';
-import '@fontsource/marcellus/latin-400.css';
+import { ICONS } from '../../constants';
+import SensorWaves from './SensorWaves';
 import '@fontsource-variable/hanken-grotesk';
 import './login.css';
 
@@ -15,10 +15,10 @@ interface LoginProps {
 type AuthView = 'login' | 'register' | 'forgot' | '2fa' | 'invite';
 type LoginPortal = 'farm_user' | 'sata_admin' | 'sata_tech';
 
-const PORTALS: { id: LoginPortal; tab: string; title: string; subtitle: string; placeholder: string; action: string }[] = [
-    { id: 'farm_user', tab: 'Empresa', title: 'Portal de empresas', subtitle: 'Gestiona tus activos y cultivos', placeholder: 'usuario@empresa.com', action: 'Ingresar a mi empresa' },
-    { id: 'sata_admin', tab: 'Admin', title: 'Administración SATA', subtitle: 'Gestión global de la plataforma', placeholder: 'admin@sata.com', action: 'Ingresar como admin' },
-    { id: 'sata_tech', tab: 'Tech', title: 'Soporte técnico', subtitle: 'Monitoreo de infraestructura', placeholder: 'tech@sata.com', action: 'Ingresar a soporte' },
+const PORTALS: { id: LoginPortal; tab: string; title: string; subtitle: string; placeholder: string; action: string; tone: number }[] = [
+    { id: 'farm_user', tab: 'Empresa', title: 'Portal de empresas', subtitle: 'Gestiona tus activos y cultivos', placeholder: 'usuario@empresa.com', action: 'Ingresar a mi empresa', tone: 0.3 },
+    { id: 'sata_admin', tab: 'Admin', title: 'Administración SATA', subtitle: 'Gestión global de la plataforma', placeholder: 'admin@sata.com', action: 'Ingresar como admin', tone: 1 },
+    { id: 'sata_tech', tab: 'Tech', title: 'Soporte técnico', subtitle: 'Monitoreo de infraestructura', placeholder: 'tech@sata.com', action: 'Ingresar a soporte', tone: 0.6 },
 ];
 
 interface FieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -389,11 +389,11 @@ const Login: React.FC<LoginProps> = ({ onLogin, initialToken }) => {
 
     return (
         <main className="sl">
-            <Rose mold={error ? 0.62 : 0} turn={PORTALS.indexOf(portal) * 0.9} />
-            <div className="sl-brand">SATA</div>
+            <SensorWaves alert={error ? 1 : 0} tone={portal.tone} />
+            <div className="sl-brand">{ICONS.logo}</div>
 
             <div className="sl-story">
-                <p>Ve el moho gris antes que la flor.</p>
+                <p>Ve el riesgo antes que tu cultivo.</p>
                 <p>SATA lee los sensores de tu cultivo y estima el riesgo de botrytis con 48 a 72 horas de anticipación.</p>
             </div>
 
